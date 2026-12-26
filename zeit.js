@@ -51,6 +51,17 @@
   function say(t){if(!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=.9;u.pitch=1.1;
     const v=speechSynthesis.getVoices().filter(x=>x.lang&&x.lang.toLowerCase().startsWith('de'));u.voice=v.find(x=>/Anna/i.test(x.name))||v[0]||null;window._szU=u;setTimeout(()=>speechSynthesis.speak(u),300)}catch(e){}}
 
+  // ---------- 🏠 führt immer zur Übersicht ----------
+  if(!isHub){
+    const goHub=e=>{e.preventDefault();e.stopImmediatePropagation();try{speechSynthesis.cancel()}catch(x){}location.href='start.html'};
+    document.addEventListener('click',e=>{if(e.target.closest('#homeBtn,[data-home],#szHome'))goHub(e)},true);
+    // auf Start- und Endbildschirm der Spiele fehlt sonst ein Weg zurück
+    add('<button id="szHome" aria-label="Zur Übersicht" style="position:fixed;z-index:9990;top:calc(env(safe-area-inset-top) + 10px);left:12px;border:0;background:#fff;border-radius:16px;width:46px;height:42px;font-size:22px;box-shadow:0 2px 0 rgba(0,0,0,.25);display:none">🏠</button>');
+    const hb=document.getElementById('szHome');
+    setInterval(()=>{const s=document.getElementById('start'),e=document.getElementById('end');
+      hb.style.display=((s&&s.classList.contains('on'))||(e&&e.classList.contains('on')))?'block':'none'},300);
+  }
+
   // ---------- Zeit zählen (nur in Spielen, nur wenn sichtbar) ----------
   let over=false,overAt=0,slept=false;
   function sleep(){if(slept)return;slept=true;document.getElementById('szSleep').classList.add('on');document.getElementById('szBanner').classList.remove('on');
