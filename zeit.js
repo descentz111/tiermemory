@@ -79,8 +79,16 @@
   if(isHub){const h=document.querySelector('h1');if(h){h.insertAdjacentHTML('afterend','<div style="text-align:center;margin:6px 0 4px"><span id="szClock"></span></div>')}clock()}
 
   // ---------- Eltern-Ecke: 2 Sekunden lang drücken ----------
-  function longPress(el){if(!el)return;let t=null;
-    el.addEventListener('pointerdown',()=>{t=setTimeout(openParent,2000)});['pointerup','pointerleave','pointercancel'].forEach(e=>el.addEventListener(e,()=>clearTimeout(t)))}
+  // Langes Drücken – auch auf Android (dort keine Textauswahl, kein Kontextmenü)
+  function noSelect(el){el.style.userSelect=el.style.webkitUserSelect='none';el.style.webkitTouchCallout='none';el.style.touchAction='manipulation'}
+  function longPress(el,cond=()=>true){if(!el)return;let t=null,t0=0;noSelect(el);
+    const go=()=>{clearTimeout(t);t=null;if(cond())openParent()};
+    el.addEventListener('pointerdown',()=>{if(!cond())return;t0=Date.now();clearTimeout(t);t=setTimeout(go,2000)});
+    ['pointerup','pointerleave'].forEach(e=>el.addEventListener(e,()=>{clearTimeout(t);t=null}));
+    // Android meldet langes Drücken als „contextmenu“ (nach ca. 0,5 s): Menü verhindern, Zeit weiterlaufen lassen
+    el.addEventListener('contextmenu',e=>{e.preventDefault();if(!cond())return;if(!t){t0=Date.now()}clearTimeout(t);t=setTimeout(go,Math.max(0,2000-(Date.now()-t0)))});
+    el.addEventListener('selectstart',e=>e.preventDefault())}
+  window.SZ.longPress=longPress;
   longPress(document.getElementById('szSleep'));longPress(document.getElementById('szLock'));longPress(document.querySelector('h1'));longPress(document.getElementById('szClock'));
   function openParent(){
     const a=6+Math.floor(Math.random()*7),b=6+Math.floor(Math.random()*7),box=document.getElementById('szBox');
